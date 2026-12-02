@@ -7,6 +7,7 @@ import "@fontsource/ibm-plex-mono/latin-400.css";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
 import CommandPalette from "@/components/CommandPalette";
+import Constellation from "@/components/Constellation";
 import { themeInitScript } from "@/components/ThemeToggle";
 import { profile } from "@/data/content";
 import { siteUrl } from "@/lib/site";
@@ -31,7 +32,14 @@ export const metadata: Metadata = {
     title: `${profile.name} | ${profile.role}`,
     description: profile.tagline,
     type: "website",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: `${profile.name}, ${profile.role}` }],
+    images: [
+      {
+        url: "/og.png",
+        width: 1200,
+        height: 630,
+        alt: `${profile.name}, ${profile.role}`,
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
@@ -68,7 +76,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="min-h-full">
+      {/* isolate: lets the fixed star canvas sit above the body background but behind content */}
+      <body className="relative isolate min-h-full">
+        <Constellation className="pointer-events-none fixed inset-0 -z-10 size-full" />
         {children}
         <CommandPalette />
         {/* Visitor counts. Shows data once Analytics is enabled for the project in Vercel. */}
