@@ -8,6 +8,8 @@ export const profile = {
   role: "Machine Learning Engineer",
   company: "Tigmaminds",
   location: "Trivandrum, Kerala, India",
+  // Badge in the hero. Set open to false to hide it; edit label to reword it.
+  availability: { open: true, label: "Open to new opportunities" },
   // Shown one at a time by the typing effect in the hero
   roles: [
     "Machine Learning Engineer",
