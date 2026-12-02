@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Rss } from "lucide-react";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import { PostCard } from "@/components/BlogPreview";
@@ -20,6 +21,13 @@ export default async function BlogIndex() {
         <p className="mt-4 max-w-2xl text-lg text-haze">
           Notes on machine learning, LLMs and building for the web.
         </p>
+        <a
+          href="/feed.xml"
+          className="mt-5 inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm text-haze transition-colors hover:border-glow/60 hover:text-moon"
+        >
+          <Rss size={16} />
+          Follow with RSS
+        </a>
         {posts.length === 0 ? (
           <p className="mt-12 text-haze">No posts yet. The first one is on its way.</p>
         ) : (

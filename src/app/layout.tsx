@@ -20,6 +20,9 @@ export const metadata: Metadata = {
   },
   description: `${profile.name} is a ${profile.role} at ${profile.company}. ${profile.tagline}`,
   authors: [{ name: profile.name }],
+  alternates: {
+    types: { "application/rss+xml": [{ url: "/feed.xml", title: `${profile.name} | Blog` }] },
+  },
   keywords: [
     "Hashir Bin Anwer",
     "Machine Learning Engineer",
