@@ -37,6 +37,12 @@ All text on the site (profile, skills, experience, projects, achievements) lives
 
 3. Push to GitHub. The site rebuilds and the post appears.
 
+## Automatic checks
+
+Every pull request runs `npm run lint` and `npm run build` on GitHub
+(`.github/workflows/check.yml`). A red cross on the pull request means one of
+them failed; open "Details" to see which.
+
 ## Deploying
 
 Import the repository in [Vercel](https://vercel.com/new). No configuration is needed.
