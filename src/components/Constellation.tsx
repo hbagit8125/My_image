@@ -9,7 +9,11 @@ type Node = { x: number; y: number; vx: number; vy: number; r: number };
  * network drawn as a night sky. Edges near the pointer light up.
  * Rendered once in the root layout, fixed behind every page.
  */
-export default function Constellation({ className = "" }: { className?: string }) {
+export default function Constellation({
+  className = "",
+}: {
+  className?: string;
+}) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -18,7 +22,9 @@ export default function Constellation({ className = "" }: { className?: string }
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     const pointer = { x: -9999, y: -9999 };
     let nodes: Node[] = [];
     let width = 0;
@@ -33,8 +39,31 @@ export default function Constellation({ className = "" }: { className?: string }
       colors.star = css.getPropertyValue("--star-rgb").trim() || colors.star;
       colors.link = css.getPropertyValue("--link-rgb").trim() || colors.link;
     };
+    // A soft glow drawn once and stamped under each star. Canvas shadowBlur
+    // per star looked the same but was the most expensive part of each frame.
+    const glow = document.createElement("canvas");
+    const GLOW = 32;
+    const paintGlow = () => {
+      glow.width = glow.height = GLOW;
+      const g = glow.getContext("2d");
+      if (!g) return;
+      const grad = g.createRadialGradient(
+        GLOW / 2,
+        GLOW / 2,
+        0,
+        GLOW / 2,
+        GLOW / 2,
+        GLOW / 2,
+      );
+      grad.addColorStop(0, `rgb(${colors.link} / 0.55)`);
+      grad.addColorStop(1, `rgb(${colors.link} / 0)`);
+      g.fillStyle = grad;
+      g.fillRect(0, 0, GLOW, GLOW);
+    };
+
     const onTheme = () => {
       readColors();
+      paintGlow();
       draw();
     };
 
@@ -47,7 +76,10 @@ export default function Constellation({ className = "" }: { className?: string }
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const count = Math.min(110, Math.max(28, Math.round((width * height) / 10000)));
+      const count = Math.min(
+        110,
+        Math.max(28, Math.round((width * height) / 10000)),
+      );
       nodes = Array.from({ length: count }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
@@ -59,7 +91,8 @@ export default function Constellation({ className = "" }: { className?: string }
     };
 
     // Full strength over the hero, quieter behind the rest of the page so text stays easy to read.
-    const dim = () => 1 - 0.5 * Math.min(1, window.scrollY / (window.innerHeight * 0.8));
+    const dim = () =>
+      1 - 0.5 * Math.min(1, window.scrollY / (window.innerHeight * 0.8));
 
     const draw = () => {
       ctx.clearRect(0, 0, width, height);
@@ -88,28 +121,37 @@ export default function Constellation({ className = "" }: { className?: string }
       }
 
       for (const n of nodes) {
-        const near = Math.max(0, 1 - Math.hypot(n.x - pointer.x, n.y - pointer.y) / 200);
+        const near = Math.max(
+          0,
+          1 - Math.hypot(n.x - pointer.x, n.y - pointer.y) / 200,
+        );
+        const size = 10 + near * 22;
+        ctx.globalAlpha = 0.6 * strength + near * 0.4;
+        ctx.drawImage(glow, n.x - size / 2, n.y - size / 2, size, size);
+        ctx.globalAlpha = 1;
         ctx.fillStyle = `rgb(${colors.star} / ${0.45 * strength + near * 0.55})`;
-        ctx.shadowColor = `rgb(${colors.link} / 0.9)`;
-        ctx.shadowBlur = 6 + near * 14;
         ctx.beginPath();
         ctx.arc(n.x, n.y, n.r + near * 1.6, 0, Math.PI * 2);
         ctx.fill();
       }
-      ctx.shadowBlur = 0;
     };
 
-    const step = () => {
+    // 30 frames a second is plenty for a slow drift and halves the work.
+    let last = 0;
+    const step = (now: number) => {
+      if (visible) raf = requestAnimationFrame(step);
+      if (now - last < 1000 / 30) return;
+      const ticks = last ? Math.min(3, (now - last) / (1000 / 60)) : 1;
+      last = now;
       for (const n of nodes) {
-        n.x += n.vx;
-        n.y += n.vy;
+        n.x += n.vx * ticks;
+        n.y += n.vy * ticks;
         if (n.x < -20) n.x = width + 20;
         if (n.x > width + 20) n.x = -20;
         if (n.y < -20) n.y = height + 20;
         if (n.y > height + 20) n.y = -20;
       }
       draw();
-      if (visible) raf = requestAnimationFrame(step);
     };
 
     const onMove = (e: PointerEvent) => {
@@ -130,11 +172,15 @@ export default function Constellation({ className = "" }: { className?: string }
     const onVisibility = () => {
       const was = visible;
       visible = document.visibilityState === "visible";
-      if (visible && !was && !reduce) raf = requestAnimationFrame(step);
+      if (visible && !was && !reduce && started) {
+        last = 0;
+        raf = requestAnimationFrame(step);
+      }
       if (!visible) cancelAnimationFrame(raf);
     };
 
     readColors();
+    paintGlow();
     resize();
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("themechange", onTheme);
@@ -142,10 +188,30 @@ export default function Constellation({ className = "" }: { className?: string }
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
     document.addEventListener("pointerleave", onLeave);
-    if (!reduce) raf = requestAnimationFrame(step);
+    // Stars are drawn immediately but only start drifting once the page has
+    // finished loading, so the animation never competes with first load.
+    let started = false;
+    let idle = 0;
+    const start = () => {
+      if (started || reduce) return;
+      started = true;
+      if (visible) raf = requestAnimationFrame(step);
+    };
+    // requestIdleCallback is missing in older Safari; fall back to a timer.
+    const hasIdle = typeof window.requestIdleCallback === "function";
+    const schedule = () => {
+      idle = hasIdle
+        ? window.requestIdleCallback(start, { timeout: 2500 })
+        : window.setTimeout(start, 1200);
+    };
+    if (document.readyState === "complete") schedule();
+    else window.addEventListener("load", schedule, { once: true });
 
     return () => {
       cancelAnimationFrame(raf);
+      window.removeEventListener("load", schedule);
+      if (hasIdle) window.cancelIdleCallback(idle);
+      else window.clearTimeout(idle);
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("themechange", onTheme);
       window.removeEventListener("resize", resize);
