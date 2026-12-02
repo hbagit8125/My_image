@@ -25,9 +25,9 @@ export const metadata: Metadata = {
   ...(process.env.GOOGLE_SITE_VERIFICATION && {
     verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
   }),
-  alternates: {
-    types: { "application/rss+xml": [{ url: "/feed.xml", title: `${profile.name} | Blog` }] },
-  },
+  // Pages set their own canonical address (see pageAlternates); this keeps the
+  // feed link on pages that don't, such as the 404 page.
+  alternates: { types: { "application/rss+xml": [{ url: "/feed.xml", title: "Blog feed" }] } },
   keywords: [
     "Hashir Bin Anwer",
     "Machine Learning Engineer",
@@ -58,18 +58,30 @@ export const metadata: Metadata = {
 };
 
 // Structured data so search engines understand who the site is about.
-const personJsonLd = {
+// The WebSite entry gives Google a site name to show in results instead of
+// the hosting domain ("Vercel").
+const structuredData = {
   "@context": "https://schema.org",
-  "@type": "Person",
-  name: profile.name,
-  jobTitle: profile.role,
-  worksFor: { "@type": "Organization", name: "Tigmaminds Pvt. Ltd." },
-  url: siteUrl,
-  email: `mailto:${profile.email}`,
-  sameAs: [profile.linkedin, profile.github],
-  alumniOf: [
-    "Indian Institute of Technology Madras",
-    "Sree Chitra Thirunal College of Engineering",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      name: profile.name,
+      alternateName: profile.shortName,
+      url: `${siteUrl}/`,
+    },
+    {
+      "@type": "Person",
+      name: profile.name,
+      jobTitle: profile.role,
+      worksFor: { "@type": "Organization", name: "Tigmaminds Pvt. Ltd." },
+      url: `${siteUrl}/`,
+      email: `mailto:${profile.email}`,
+      sameAs: [profile.linkedin, profile.github],
+      alumniOf: [
+        "Indian Institute of Technology Madras",
+        "Sree Chitra Thirunal College of Engineering",
+      ],
+    },
   ],
 };
 
@@ -93,7 +105,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Analytics />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
       </body>
     </html>

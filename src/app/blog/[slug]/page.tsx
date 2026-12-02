@@ -5,6 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import { formatDate, getPost, getPosts } from "@/lib/posts";
+import { pageAlternates } from "@/lib/site";
 
 // Only the posts that exist are valid addresses; anything else is a real 404.
 export const dynamicParams = false;
@@ -16,7 +17,9 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const post = await getPost(slug);
-  return post ? { title: post.title, description: post.summary } : { title: "Post not found" };
+  return post
+    ? { title: post.title, description: post.summary, alternates: pageAlternates(`/blog/${slug}`) }
+    : { title: "Post not found" };
 }
 
 export default async function BlogPost({ params }: PageProps<"/blog/[slug]">) {
