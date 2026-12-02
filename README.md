@@ -55,3 +55,6 @@ them failed; open "Details" to see which.
 ## Deploying
 
 Import the repository in [Vercel](https://vercel.com/new). No configuration is needed.
+
+The live site is https://hashir-anwer.vercel.app. If the address changes, update
+`PRODUCTION_URL` in `src/lib/site.ts` so the sitemap, feed and link previews follow.
