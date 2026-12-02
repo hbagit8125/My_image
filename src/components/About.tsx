@@ -43,7 +43,7 @@ function TiltPhoto() {
             alt={`Portrait of ${profile.name}, smiling`}
             width={900}
             height={1200}
-            sizes="(min-width: 1024px) 380px, 80vw"
+            sizes="(min-width: 1024px) 380px, 320px"
             className="h-auto w-full light:hidden"
           />
           <Image
@@ -51,7 +51,7 @@ function TiltPhoto() {
             alt={`${profile.name} standing under a full moon at night`}
             width={1100}
             height={1466}
-            sizes="(min-width: 1024px) 380px, 80vw"
+            sizes="(min-width: 1024px) 380px, 320px"
             className="hidden h-auto w-full light:block"
           />
           <div
