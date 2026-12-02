@@ -7,6 +7,7 @@ type Node = { x: number; y: number; vx: number; vy: number; r: number };
 /**
  * Interactive background: drifting nodes joined by faint edges, like a neural
  * network drawn as a night sky. Edges near the pointer light up.
+ * Rendered once in the root layout, fixed behind every page.
  */
 export default function Constellation({ className = "" }: { className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -57,8 +58,12 @@ export default function Constellation({ className = "" }: { className?: string }
       draw();
     };
 
+    // Full strength over the hero, quieter behind the rest of the page so text stays easy to read.
+    const dim = () => 1 - 0.5 * Math.min(1, window.scrollY / (window.innerHeight * 0.8));
+
     const draw = () => {
       ctx.clearRect(0, 0, width, height);
+      const strength = dim();
       const linkDist = Math.min(170, Math.max(110, width / 7));
 
       for (let i = 0; i < nodes.length; i++) {
@@ -72,7 +77,7 @@ export default function Constellation({ className = "" }: { className?: string }
           const mx = (a.x + b.x) / 2 - pointer.x;
           const my = (a.y + b.y) / 2 - pointer.y;
           const near = Math.max(0, 1 - Math.hypot(mx, my) / 220);
-          const alpha = (1 - d / linkDist) * (0.22 + near * 0.6);
+          const alpha = (1 - d / linkDist) * (0.22 * strength + near * 0.6);
           ctx.strokeStyle = `rgb(${colors.link} / ${alpha})`;
           ctx.lineWidth = 0.6 + near * 0.8;
           ctx.beginPath();
@@ -84,7 +89,7 @@ export default function Constellation({ className = "" }: { className?: string }
 
       for (const n of nodes) {
         const near = Math.max(0, 1 - Math.hypot(n.x - pointer.x, n.y - pointer.y) / 200);
-        ctx.fillStyle = `rgb(${colors.star} / ${0.45 + near * 0.55})`;
+        ctx.fillStyle = `rgb(${colors.star} / ${0.45 * strength + near * 0.55})`;
         ctx.shadowColor = `rgb(${colors.link} / 0.9)`;
         ctx.shadowBlur = 6 + near * 14;
         ctx.beginPath();
@@ -113,32 +118,39 @@ export default function Constellation({ className = "" }: { className?: string }
       pointer.y = e.clientY - rect.top;
       if (reduce) draw();
     };
+    const onScroll = () => {
+      if (reduce) draw();
+    };
     const onLeave = () => {
       pointer.x = -9999;
       pointer.y = -9999;
     };
 
-    const io = new IntersectionObserver(([entry]) => {
+    // Stop animating while the tab is in the background.
+    const onVisibility = () => {
       const was = visible;
-      visible = entry.isIntersecting;
+      visible = document.visibilityState === "visible";
       if (visible && !was && !reduce) raf = requestAnimationFrame(step);
-    });
+      if (!visible) cancelAnimationFrame(raf);
+    };
 
     readColors();
     resize();
-    io.observe(canvas);
+    document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("themechange", onTheme);
     window.addEventListener("resize", resize);
     window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     document.addEventListener("pointerleave", onLeave);
     if (!reduce) raf = requestAnimationFrame(step);
 
     return () => {
       cancelAnimationFrame(raf);
-      io.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("themechange", onTheme);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("scroll", onScroll);
       document.removeEventListener("pointerleave", onLeave);
     };
   }, []);
