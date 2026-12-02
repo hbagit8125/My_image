@@ -35,6 +35,10 @@
     0%, 50% { opacity: 1; }
     50.01%, 100% { opacity: 0; }
   }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(28px); }
+    to { opacity: 1; transform: none; }
+  }
   @keyframes pulse-glow {
     0%, 100% { opacity: 0.55; }
     50% { opacity: 1; }
@@ -151,8 +155,15 @@
   background: var(--chip-bg);
 }
 
+/* Hero entrance sequence; --i is set per element in Hero.tsx */
+.hero-rise {
+  animation: rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(0.1s + var(--i, 0) * 0.1s);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .hero-rise { animation: none; }
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;

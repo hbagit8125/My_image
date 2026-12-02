@@ -20,6 +20,11 @@ export const metadata: Metadata = {
   },
   description: `${profile.name} is a ${profile.role} at ${profile.company}. ${profile.tagline}`,
   authors: [{ name: profile.name }],
+  // Google Search Console ownership check. Set GOOGLE_SITE_VERIFICATION in
+  // Vercel (Settings > Environment Variables) to the code Google gives you.
+  ...(process.env.GOOGLE_SITE_VERIFICATION && {
+    verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
+  }),
   alternates: {
     types: { "application/rss+xml": [{ url: "/feed.xml", title: `${profile.name} | Blog` }] },
   },
