@@ -3,23 +3,15 @@
 import Image from "next/image";
 import { motion, useScroll, useTransform } from "motion/react";
 import { ArrowDown, Download, Mail, MapPin } from "lucide-react";
-import { useRef } from "react";
+import { useRef, type CSSProperties } from "react";
 import Typewriter from "./Typewriter";
 import { GithubIcon, LinkedinIcon } from "./icons";
 import { profile } from "@/data/content";
 
-const rise = {
-  hidden: { opacity: 0, y: 28 },
-  show: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: {
-      delay: 0.15 + i * 0.12,
-      duration: 0.8,
-      ease: [0.22, 1, 0.36, 1] as const,
-    },
-  }),
-};
+// Entrance runs in CSS (see .hero-rise in globals.css) so the hero shows on
+// first paint instead of waiting for JavaScript. --i sets each item's place in
+// the sequence.
+const step = (i: number) => ({ "--i": i }) as CSSProperties;
 
 export default function Hero() {
   const ref = useRef<HTMLElement>(null);
@@ -43,12 +35,8 @@ export default function Hero() {
       />
 
       <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-5 sm:px-8 lg:grid-cols-[1.15fr_0.85fr]">
-        <motion.div style={{ y: textY }} initial="hidden" animate="show">
-          <motion.div
-            custom={0}
-            variants={rise}
-            className="flex flex-wrap gap-2"
-          >
+        <motion.div style={{ y: textY }}>
+          <div style={step(0)} className="hero-rise flex flex-wrap gap-2">
             <p className="inline-flex items-center gap-2 rounded-full border border-line bg-ink/70 px-4 py-1.5 text-sm text-haze backdrop-blur">
               <span className="relative flex size-2">
                 <span className="absolute inline-flex size-full animate-ping rounded-full bg-glow opacity-70" />
@@ -65,50 +53,45 @@ export default function Hero() {
                 {profile.availability.label}
               </a>
             )}
-          </motion.div>
+          </div>
 
           <h1 className="mt-6 font-semibold text-[clamp(3rem,10.5vw,6.75rem)] leading-[0.95]">
-            <motion.span custom={1} variants={rise} className="block glow-text">
+            <span style={step(1)} className="hero-rise block glow-text">
               {first}
-            </motion.span>
-            <motion.span
-              custom={2}
-              variants={rise}
-              className="block bg-gradient-to-r from-moon via-glow to-signal bg-clip-text text-transparent"
+            </span>
+            <span
+              style={step(2)}
+              className="hero-rise block bg-gradient-to-r from-moon via-glow to-signal bg-clip-text text-transparent"
             >
               {rest.join(" ")}
-            </motion.span>
+            </span>
           </h1>
 
-          <motion.p
-            custom={2.6}
-            variants={rise}
-            className="mt-5 min-h-[1.6em] font-display text-2xl font-medium text-glow sm:text-3xl"
+          <p
+            style={step(2.6)}
+            className="hero-rise mt-5 min-h-[1.6em] font-display text-2xl font-medium text-glow sm:text-3xl"
           >
             <Typewriter phrases={profile.roles} />
-          </motion.p>
+          </p>
 
-          <motion.p
-            custom={3}
-            variants={rise}
-            className="mt-4 max-w-xl text-lg text-haze sm:text-xl"
+          <p
+            style={step(3)}
+            className="hero-rise mt-4 max-w-xl text-lg text-haze sm:text-xl"
           >
             {profile.tagline}
-          </motion.p>
+          </p>
 
-          <motion.p
-            custom={4}
-            variants={rise}
-            className="mt-4 flex items-center gap-2 text-sm text-haze"
+          <p
+            style={step(4)}
+            className="hero-rise mt-4 flex items-center gap-2 text-sm text-haze"
           >
             <MapPin size={16} className="text-ember" />
             {profile.location}
-          </motion.p>
+          </p>
 
-          <motion.div
-            custom={5}
-            variants={rise}
-            className="mt-9 flex flex-wrap items-center gap-3"
+          <div
+            style={step(5)}
+            className="hero-rise mt-9 flex flex-wrap items-center gap-3"
           >
             <a
               href="#projects"
@@ -150,16 +133,16 @@ export default function Hero() {
                 </a>
               ))}
             </div>
-          </motion.div>
+          </div>
         </motion.div>
 
         {/* Dark theme: the night photo, its black sky blended away so the portrait and moon sit among the stars.
             Light theme: the daytime portrait in a soft frame. */}
         <motion.div
           style={{ y: photoY }}
-          initial={{ opacity: 0, scale: 0.94 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.5, duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
+          initial={{ scale: 0.96 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
           className="relative mx-auto w-full max-w-sm lg:max-w-none"
         >
           <div className="light:hidden">
