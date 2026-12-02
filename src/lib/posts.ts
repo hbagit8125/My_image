@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import matter from "gray-matter";
-import { marked } from "marked";
+import { renderMarkdown } from "./markdown";
 
 const dir = path.join(process.cwd(), "content", "blog");
 
@@ -27,7 +27,7 @@ async function readPost(file: string): Promise<Post> {
     summary: String(data.summary ?? ""),
     tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
     readingMinutes: Math.max(1, Math.round(words / 200)),
-    html: await marked.parse(content),
+    html: await renderMarkdown(content),
   };
 }
 
