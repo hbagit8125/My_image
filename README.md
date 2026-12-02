@@ -43,6 +43,15 @@ Every pull request runs `npm run lint` and `npm run build` on GitHub
 (`.github/workflows/check.yml`). A red cross on the pull request means one of
 them failed; open "Details" to see which.
 
+## Google Search Console
+
+1. In [Search Console](https://search.google.com/search-console), add a property
+   of type **URL prefix** with the site's address.
+2. Choose the **HTML tag** method and copy only the code inside `content="..."`.
+3. In Vercel, add an environment variable `GOOGLE_SITE_VERIFICATION` with that
+   code, then redeploy. Click **Verify** in Search Console.
+4. Under **Sitemaps**, submit `sitemap.xml`.
+
 ## Deploying
 
 Import the repository in [Vercel](https://vercel.com/new). No configuration is needed.
