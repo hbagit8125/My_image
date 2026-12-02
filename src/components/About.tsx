@@ -9,8 +9,14 @@ import { profile } from "@/data/content";
 function TiltPhoto() {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
-  const rotateY = useSpring(useTransform(x, [-0.5, 0.5], [-9, 9]), { stiffness: 160, damping: 18 });
-  const rotateX = useSpring(useTransform(y, [-0.5, 0.5], [7, -7]), { stiffness: 160, damping: 18 });
+  const rotateY = useSpring(useTransform(x, [-0.5, 0.5], [-9, 9]), {
+    stiffness: 160,
+    damping: 18,
+  });
+  const rotateX = useSpring(useTransform(y, [-0.5, 0.5], [7, -7]), {
+    stiffness: 160,
+    damping: 18,
+  });
 
   return (
     <div
@@ -31,17 +37,26 @@ function TiltPhoto() {
           className="absolute -inset-3 rounded-[2rem] bg-gradient-to-br from-signal/40 via-transparent to-ember/30 blur-2xl"
         />
         <div className="relative overflow-hidden rounded-[1.75rem] border border-glow/25 shadow-glow-soft">
+          {/* The hero shows the other photo in each theme, so the two swap here. */}
           <Image
             src="/images/hashir-about.webp"
             alt={`Portrait of ${profile.name}, smiling`}
             width={900}
             height={1200}
             sizes="(min-width: 1024px) 380px, 80vw"
-            className="h-auto w-full"
+            className="h-auto w-full light:hidden"
+          />
+          <Image
+            src="/images/hashir-night.webp"
+            alt={`${profile.name} standing under a full moon at night`}
+            width={1100}
+            height={1466}
+            sizes="(min-width: 1024px) 380px, 80vw"
+            className="hidden h-auto w-full light:block"
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-night/70 via-transparent to-transparent"
+            className="absolute inset-0 bg-gradient-to-t from-night/70 via-transparent to-transparent light:hidden"
           />
         </div>
       </motion.div>
