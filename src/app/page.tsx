@@ -12,6 +12,10 @@ import ScrollProgress from "@/components/ScrollProgress";
 import Skills from "@/components/Skills";
 import { getGithubData } from "@/lib/github";
 import { formatDate, getPosts } from "@/lib/posts";
+import { pageAlternates } from "@/lib/site";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { alternates: pageAlternates("/") };
 
 // Rebuild the page in the background about once an hour so GitHub data stays fresh.
 export const revalidate = 3600;

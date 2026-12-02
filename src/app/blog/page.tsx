@@ -4,10 +4,12 @@ import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import { PostCard } from "@/components/BlogPreview";
 import { formatDate, getPosts } from "@/lib/posts";
+import { pageAlternates } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Blog",
   description: "Notes on machine learning, LLMs and building for the web.",
+  alternates: pageAlternates("/blog"),
 };
 
 export default async function BlogIndex() {
