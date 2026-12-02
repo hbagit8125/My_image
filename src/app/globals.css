@@ -198,3 +198,20 @@
   overflow-x: auto;
 }
 .prose-night pre code { background: none; border: 0; padding: 0; }
+
+/* Coloured code blocks (see src/lib/markdown.ts). Each token carries both
+   theme colours; pick the one for the current site theme. */
+.prose-night .code-block { position: relative; }
+.prose-night .code-lang {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--color-haze);
+}
+.prose-night .shiki { font-size: 0.92rem; line-height: 1.65; padding-top: 2.4em; }
+.prose-night .shiki,
+.prose-night .shiki span { color: var(--shiki-dark); }
+[data-theme="light"] .prose-night .shiki,
+[data-theme="light"] .prose-night .shiki span { color: var(--shiki-light); }
